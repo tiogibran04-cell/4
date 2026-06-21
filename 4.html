@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Prototype JavaScript</title>
+    <style>
+        /* Tampilan Elegan & Premium */
+        :root {
+            --gold: #D4AF37;
+            --dark-bg: #0A0A0A;
+            --card-bg: #1A1A1A;
+            --text-main: #E0E0E0;
+            --text-muted: #888888;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            background-color: var(--card-bg);
+            width: 90%;
+            max-width: 900px;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            display: flex;
+            overflow: hidden;
+        }
+
+        .info-panel {
+            flex: 1.2;
+            padding: 40px;
+            border-right: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .info-panel h1 {
+            color: var(--gold);
+            margin-top: 0;
+            font-weight: normal;
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+        }
+
+        .info-panel p {
+            line-height: 1.6;
+            color: var(--text-muted);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .code-snippet {
+            background-color: #121212;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 3px solid var(--gold);
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #A9B7C6;
+            overflow-x: auto;
+        }
+
+        .terminal-panel {
+            flex: 1;
+            background-color: #000;
+            padding: 30px;
+            font-family: 'Courier New', monospace;
+            color: var(--gold);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-panel h3 {
+            margin-top: 0;
+            color: #FFF;
+            border-bottom: 1px dashed var(--gold);
+            padding-bottom: 10px;
+        }
+
+        .output-line {
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: translateX(-10px);
+            animation: slideIn 0.5s forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .action-btn {
+            background-color: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 12px;
+            margin-top: 20px;
+            font-size: 1rem;
+            font-family: 'Arial', sans-serif;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--gold);
+            color: var(--dark-bg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <div class="info-panel">
+            <h1>Solusi Prototypal Inheritance</h1>
+            <p>Untuk mencegah objek berbagi array yang sama, kita bisa mengubah metode <code>makan()</code> agar ia mendeklarasikan properti <code>perut</code> secara lokal pada objek yang memanggilnya, jika properti tersebut belum ada.</p>
+            
+            <div class="code-snippet">
+<span style="color: #CC7832;">let</span> kelinci = {
+  makan(makanan) {
+    <span style="color: #808080;">// Jika instance tidak punya perut sendiri, buat array baru</span>
+    <span style="color: #CC7832;">if</span> (!<span style="color: #CC7832;">this</span>.hasOwnProperty(<span style="color: #6A8759;">'perut'</span>)) {
+      <span style="color: #CC7832;">this</span>.perut = [];
+    }
+    <span style="color: #CC7832;">this</span>.perut.push(makanan);
+  }
+};
+            </div>
+            
+            <button class="action-btn" id="btnJalankan">Jalankan Simulasi</button>
+        </div>
+
+        <div class="terminal-panel" id="layarTerminal">
+            <h3>Terminal Output</h3>
+            </div>
+    </div>
+
+    <script>
+        const layarTerminal = document.getElementById("layarTerminal");
+        const btnJalankan = document.getElementById("btnJalankan");
+
+        function cetak(pesan, delay) {
+            setTimeout(() => {
+                const baris = document.createElement("div");
+                baris.className = "output-line";
+                baris.innerHTML = `> ${pesan}`;
+                layarTerminal.appendChild(baris);
+            }, delay);
+        }
+
+        // --- KODE YANG SUDAH DIPERBAIKI ---
+        let kelinci = {
+            makan(makanan) {
+                // Mengecek apakah "this" (objek pemanggil) sudah punya perut sendiri
+                // Jika tidak ada, kita buatkan array kosong khusus untuk objek tersebut
+                if (!this.hasOwnProperty('perut')) {
+                    this.perut = [];
+                }
+                this.perut.push(makanan);
+            }
+        };
+
+        let putih = { __proto__: kelinci };
+        let coklat = { __proto__: kelinci };
+
+        // --- EVENT LISTENER SIMULASI ---
+        btnJalankan.addEventListener("click", function() {
+            // Reset terminal
+            layarTerminal.innerHTML = "<h3>Terminal Output</h3>";
+            
+            // Eksekusi simulasi
+            putih.makan("Wortel");
+            
+            // Menampilkan hasil dengan efek jeda waktu agar terlihat elegan
+            cetak("Menjalankan: putih.makan('Wortel')...", 300);
+            cetak(`Status perut putih : [ <span style="color:#FFF;">${putih.perut.join(", ")}</span> ]`, 1000);
+            
+            cetak("Mengecek perut coklat...", 1800);
+            
+            // Coklat belum makan, jadi properti perutnya belum terbentuk (undefined) 
+            // atau kita tangani tampilannya agar rapi
+            let statusCoklat = coklat.perut ? coklat.perut.join(", ") : "Kosong";
+            cetak(`Status perut coklat: [ <span style="color:#FFF;">${statusCoklat}</span> ]`, 2500);
+            
+            cetak("<span style='color: #0F0;'>Simulasi Berhasil: Data tidak lagi bocor antar objek!</span>", 3200);
+        });
+    </script>
+</body>
+</html>
